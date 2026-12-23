@@ -77,3 +77,60 @@ test_that("variable_nodes either", {
     c("a", "b")
   )
 })
+
+test_that("variable_nodes handles nested square brackets", {
+  expect_identical(
+    variable_nodes("a[i[1]] ~ dnorm(0,1)\nb ~ dnorm(0,1)",
+      stochastic = NA, latent = NA
+    ),
+    c("a", "b")
+  )
+  expect_identical(
+    variable_nodes("a[i[1]] ~ dnorm(0,1)",
+      stochastic = TRUE, latent = FALSE
+    ),
+    "a"
+  )
+  expect_identical(
+    variable_nodes("a[i[j[1]]] ~ dnorm(0,1)",
+      stochastic = NA, latent = NA
+    ),
+    "a"
+  )
+  expect_identical(
+    variable_nodes("a[i[1], j[2]] ~ dnorm(0,1)",
+      stochastic = NA, latent = NA
+    ),
+    "a"
+  )
+  expect_identical(
+    variable_nodes("log(lambda[i[1]]) <- alpha + beta * x[i[1]]",
+      stochastic = NA, latent = NA
+    ),
+    "lambda"
+  )
+  expect_identical(
+    variable_nodes("a[i[1]] <- rnorm(1)",
+      stochastic = TRUE, latent = NA, rdists = sims_rdists()
+    ),
+    "a"
+  )
+  expect_identical(
+    variable_nodes("a[[1]][2] <- 1",
+      stochastic = NA, latent = NA
+    ),
+    "a"
+  )
+  expect_identical(
+    variable_nodes("a[i[1]] ~ dnorm(0,1)\nb ~ dnorm(a[i[1]], 1)",
+      stochastic = NA, latent = TRUE
+    ),
+    "a"
+  )
+  expect_identical(
+    variable_nodes("a[i[1]] ~ dnorm(0,1)\nb ~ dnorm(a[i[1]], 1)",
+      stochastic = NA, latent = FALSE
+    ),
+    "b"
+  )
+})

@@ -1219,3 +1219,26 @@ test_that("save getwd", {
     c(".sims.rds", "data0000001.rds")
   )
 })
+
+test_that("nested square brackets on lhs in JAGS", {
+  skip_if_not_installed("rjags")
+
+  withr::local_seed(101)
+  sims <- sims_simulate(
+    "a[i[1]] ~ dnorm(0,1)\nb ~ dnorm(0,1)",
+    constants = list(i = c(1, 2, 3))
+  )
+  expect_identical(names(sims[[1]]), c("a", "b", "i"))
+  expect_true(is.numeric(sims[[1]]$a))
+})
+
+test_that("nested square brackets on lhs in R", {
+  withr::local_seed(101)
+  sims <- sims_simulate(
+    "a <- numeric(3)\na[i[1]] <- rnorm(1)\nb <- rnorm(1)",
+    constants = list(i = c(1, 2, 3)),
+    stochastic = TRUE
+  )
+  expect_identical(names(sims[[1]]), c("a", "b", "i"))
+  expect_length(sims[[1]]$a, 3L)
+})

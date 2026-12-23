@@ -37,9 +37,9 @@ prepare_code <- function(code) {
 stochastic_nodes_pattern <- function(x, pattern) {
   pattern <- p0("(?=\\s*(", pattern, "))")
 
-  index <- "\\[[^\\]]*\\]"
+  index <- "(?<index>\\[[^\\[\\]]*(?:(?&index)[^\\[\\]]*)*\\])"
 
-  pattern <- p0("[[:alnum:]_.]+(", index, "){0,1}\\s*[)]{0,1}",
+  pattern <- p0("[[:alnum:]_.]+(", index, ")*\\s*[)]{0,1}",
     pattern,
     collapse = ""
   )
@@ -47,7 +47,7 @@ stochastic_nodes_pattern <- function(x, pattern) {
   nodes <- unlist(nodes)
   nodes <- sub("[)]$", "", nodes)
   nodes <- sub("\\s*$", "", nodes)
-  nodes <- sub(pattern = index, "", nodes, perl = TRUE)
+  nodes <- gsub(pattern = index, "", nodes, perl = TRUE)
   nodes <- unique(nodes)
   sort(nodes)
 }
